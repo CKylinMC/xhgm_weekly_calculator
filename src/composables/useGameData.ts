@@ -1,10 +1,12 @@
-import { computed, reactive } from 'vue'
-import { MaterialType } from '@/types'
+import { computed, reactive, watch } from 'vue'
+import { MaterialType, WizardStepType } from '@/types'
 import type { 
   AppState, 
   RequirementCalculation,
   ProfessionStatus,
-  MaterialRequirement
+  MaterialRequirement,
+  WizardState,
+  WizardStep
 } from '../types'
 
 // 应用状态
@@ -15,6 +17,18 @@ const state = reactive<AppState>({
   selectedWeeklyGroups: {},
   maxFocusPoints: 400
 })
+
+// 向导状态
+const wizardState = reactive<WizardState>({
+  isActive: false,
+  currentStepIndex: 0,
+  steps: [],
+  completedSteps: new Set(),
+  showBulkEdit: false
+})
+
+// 本地存储键名
+const STORAGE_KEY = 'xhgm_weekly_calculator'
 
 // 加载初始数据
 export function useGameData() {
@@ -507,6 +521,145 @@ export function useGameData() {
     })
   })
 
+  // 保存到本地存储
+  const saveToLocalStorage = () => {
+    try {
+      const dataToSave = {
+        inventory: state.inventory,
+        selectedWeeklyGroups: state.selectedWeeklyGroups,
+        wizardState: {
+          ...wizardState,
+          completedSteps: Array.from(wizardState.completedSteps)
+        }
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave))
+    } catch (error) {
+      console.error('保存数据失败:', error)
+    }
+  }
+
+  // 从本地存储加载
+  const loadFromLocalStorage = () => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        const data = JSON.parse(saved)
+        if (data.inventory) {
+          state.inventory = data.inventory
+        }
+        if (data.selectedWeeklyGroups) {
+          state.selectedWeeklyGroups = data.selectedWeeklyGroups
+        }
+        if (data.wizardState) {
+          Object.assign(wizardState, {
+            ...data.wizardState,
+            completedSteps: new Set(data.wizardState.completedSteps || [])
+          })
+        }
+      }
+    } catch (error) {
+      console.error('加载数据失败:', error)
+    }
+  }
+
+  // 启动向导
+  const startWizard = () => {
+    const requirements = getCurrentWeekRequirements.value
+    const steps: WizardStep[] = []
+    
+    // 收集所有主要材料需求
+    requirements.forEach((req: MaterialRequirement) => {
+      const material = getMaterial(req.materialId)
+      if (material) {
+        steps.push({
+          type: WizardStepType.PRIMARY_MATERIAL,
+          materialId: req.materialId,
+          requiredQuantity: req.quantity,
+          currentQuantity: getInventoryQuantity(req.materialId),
+          isPrimaryMaterial: true,
+          profession: material.profession
+        })
+      }
+    })
+    
+    wizardState.steps = steps
+    wizardState.currentStepIndex = 0
+    wizardState.isActive = true
+    wizardState.completedSteps.clear()
+    wizardState.showBulkEdit = false
+  }
+
+  // 下一步
+  const nextStep = () => {
+    if (wizardState.currentStepIndex < wizardState.steps.length - 1) {
+      wizardState.currentStepIndex++
+    }
+  }
+
+  // 上一步
+  const previousStep = () => {
+    if (wizardState.currentStepIndex > 0) {
+      wizardState.currentStepIndex--
+    }
+  }
+
+  // 跳过当前步骤
+  const skipStep = () => {
+    wizardState.completedSteps.add(wizardState.currentStepIndex)
+    nextStep()
+  }
+
+  // 完成向导并进入依赖材料阶段
+  const completeWizard = () => {
+    // 收集所有需要的依赖材料
+    const dependencySteps: WizardStep[] = []
+    const processedMaterials = new Set<string>()
+    
+    wizardState.steps.forEach(step => {
+      const material = getMaterial(step.materialId)
+      if (material?.requiredMaterials) {
+        material.requiredMaterials.forEach((dep: MaterialRequirement) => {
+          if (!processedMaterials.has(dep.materialId)) {
+            const currentQty = getInventoryQuantity(dep.materialId)
+            const neededQty = dep.quantity * step.requiredQuantity
+            
+            if (currentQty < neededQty) {
+              dependencySteps.push({
+                type: WizardStepType.DEPENDENCY_MATERIAL,
+                materialId: dep.materialId,
+                requiredQuantity: neededQty,
+                currentQuantity: currentQty,
+                isPrimaryMaterial: false,
+                dependsOn: [step.materialId]
+              })
+              processedMaterials.add(dep.materialId)
+            }
+          }
+        })
+      }
+    })
+    
+    if (dependencySteps.length > 0) {
+      wizardState.steps = dependencySteps
+      wizardState.currentStepIndex = 0
+      wizardState.completedSteps.clear()
+    } else {
+      wizardState.isActive = false
+    }
+  }
+
+  // 切换批量编辑模式
+  const toggleBulkEdit = () => {
+    wizardState.showBulkEdit = !wizardState.showBulkEdit
+  }
+
+  // 监听数据变化并自动保存
+  watch(
+    () => [state.inventory, state.selectedWeeklyGroups, wizardState],
+    () => saveToLocalStorage(),
+    { deep: true }
+  )
+
   return {
     state,
     initializeData,
@@ -516,6 +669,15 @@ export function useGameData() {
     selectWeeklyGroup,
     getCurrentWeekRequirements,
     getRequirementCalculations,
-    getProfessionStatus
+    getProfessionStatus,
+    wizardState,
+    startWizard,
+    nextStep,
+    previousStep,
+    skipStep,
+    completeWizard,
+    toggleBulkEdit,
+    saveToLocalStorage,
+    loadFromLocalStorage
   }
 }

@@ -3,6 +3,23 @@
     <header class="app-header">
       <h1>星痕共鸣 - 材料追踪器</h1>
       <p>管理你的生活职业材料需求</p>
+      
+      <!-- 向导启动按钮 -->
+      <div class="header-actions">
+        <button 
+          class="wizard-btn"
+          @click="gameData.startWizard"
+          :disabled="gameData.wizardState.isActive"
+        >
+          🧙‍♂️ 启动向导模式
+        </button>
+        <button 
+          class="load-btn"
+          @click="gameData.loadFromLocalStorage"
+        >
+          💾 加载保存的数据
+        </button>
+      </div>
     </header>
 
     <main class="app-main">
@@ -18,6 +35,9 @@
         @select-group="gameData.selectWeeklyGroup"
       />
     </main>
+
+    <!-- 向导组件 -->
+    <MaterialWizard />
   </div>
 </template>
 
@@ -25,11 +45,13 @@
 import { onMounted } from 'vue'
 import { useGameData } from '@/composables/useGameData'
 import MaterialsTableView from '@comps/MaterialsTableView.vue'
+import MaterialWizard from '@comps/MaterialWizard.vue'
 
 const gameData = useGameData()
 
 onMounted(() => {
   gameData.initializeData()
+  gameData.loadFromLocalStorage()
 })
 </script>
 
@@ -71,9 +93,46 @@ body {
 }
 
 .app-header p {
-  margin: 0;
+  margin: 0 0 1.5rem 0;
   font-size: 1.125rem;
   opacity: 0.9;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.wizard-btn, .load-btn {
+  padding: 0.75rem 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.wizard-btn:hover:not(:disabled), .load-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.wizard-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wizard-btn:disabled:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .app-main {

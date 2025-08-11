@@ -80,3 +80,30 @@ export interface AppState {
   selectedWeeklyGroups: Record<string, string> // 职业ID -> 选中的组ID
   maxFocusPoints: number // 每日最大专注点
 }
+
+// 向导步骤类型
+export enum WizardStepType {
+  PRIMARY_MATERIAL = 'primary',
+  DEPENDENCY_MATERIAL = 'dependency',
+  COMPLETED = 'completed'
+}
+
+// 向导步骤
+export interface WizardStep {
+  type: WizardStepType
+  materialId: string
+  requiredQuantity: number
+  currentQuantity: number
+  isPrimaryMaterial: boolean
+  dependsOn?: string[] // 依赖的材料ID列表
+  profession?: string // 相关职业
+}
+
+// 向导状态
+export interface WizardState {
+  isActive: boolean
+  currentStepIndex: number
+  steps: WizardStep[]
+  completedSteps: Set<number>
+  showBulkEdit: boolean
+}
