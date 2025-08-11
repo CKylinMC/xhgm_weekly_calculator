@@ -25,7 +25,7 @@
 - [x] Install Required Extensions - No additional extensions needed
 	<!-- ONLY install extensions provided mentioned in the get_project_setup_info. Skip this step otherwise and mark as completed. -->
 
-- [ ] Compile the Project
+- [x] Compile the Project - Project restructured with table view and responsive design
 	<!--
 	Verify that all previous steps have been completed.
 	Install any missing dependencies.

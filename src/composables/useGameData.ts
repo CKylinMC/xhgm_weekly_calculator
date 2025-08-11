@@ -1,5 +1,5 @@
 import { computed, reactive } from 'vue'
-import { MaterialType } from '../types'
+import { MaterialType } from '@/types'
 import type { 
   AppState, 
   RequirementCalculation,

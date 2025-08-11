@@ -113,83 +113,192 @@ const getProfessionCompleted = (professionId: string) => {
 
 <style scoped>
 .weekly-requirements {
-  margin-bottom: 2rem;
+  margin-bottom: 3rem;
+}
+
+.weekly-requirements h2 {
+  font-size: 1.75rem;
+  margin-bottom: 1.5rem;
+  color: #2c3e50;
+  border-bottom: 3px solid #667eea;
+  padding-bottom: 0.5rem;
 }
 
 .professions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
 }
 
 .profession {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1rem;
-  background: #f9f9f9;
+  border: 1px solid #e1e8ed;
+  border-radius: 12px;
+  padding: 1.5rem;
+  background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.profession::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.profession:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 .profession h3 {
-  margin: 0 0 1rem 0;
-  color: #333;
+  margin: 0 0 1.25rem 0;
+  color: #2c3e50;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .materials-list, .selected-group-materials {
-  margin-top: 0.5rem;
+  margin-top: 1rem;
 }
 
 .material-item {
   display: flex;
   justify-content: space-between;
-  padding: 0.25rem 0;
-  border-bottom: 1px solid #eee;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  transition: background-color 0.2s ease;
+}
+
+.material-item:hover {
+  background: #e9ecef;
 }
 
 .material-name {
   font-weight: 500;
+  color: #495057;
 }
 
 .quantity {
-  color: #666;
+  color: #667eea;
   font-weight: bold;
+  background: #e7f1ff;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
 }
 
 .group-selector {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .group-selector label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  color: #495057;
 }
 
 .group-selector select {
   width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  padding: 0.75rem;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: white;
+  transition: border-color 0.3s ease;
+}
+
+.group-selector select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 .status {
-  margin-top: 1rem;
+  margin-top: 1.5rem;
   text-align: center;
 }
 
 .status-indicator {
-  padding: 0.25rem 0.75rem;
-  border-radius: 4px;
-  font-weight: bold;
+  padding: 0.5rem 1.25rem;
+  border-radius: 25px;
+  font-weight: 600;
   font-size: 0.875rem;
+  display: inline-block;
+  transition: all 0.3s ease;
 }
 
 .status-indicator:not(.completed) {
-  background: #fee;
-  color: #c33;
+  background: linear-gradient(135deg, #fee2e2, #fca5a5);
+  color: #dc2626;
+  border: 1px solid #fca5a5;
 }
 
 .status-indicator.completed {
-  background: #efe;
-  color: #363;
+  background: linear-gradient(135deg, #d1fae5, #86efac);
+  color: #059669;
+  border: 1px solid #86efac;
+}
+
+/* PC优化 */
+@media (min-width: 1200px) {
+  .professions {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+  }
+  
+  .profession {
+    padding: 2rem;
+  }
+  
+  .weekly-requirements h2 {
+    font-size: 2rem;
+  }
+}
+
+/* 平板优化 */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .professions {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+  .professions {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .profession {
+    padding: 1rem;
+  }
+  
+  .weekly-requirements h2 {
+    font-size: 1.5rem;
+  }
+  
+  .material-item {
+    padding: 0.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 0.5rem;
+  }
+  
+  .quantity {
+    align-self: center;
+  }
 }
 </style>
