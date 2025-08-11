@@ -703,6 +703,9 @@ const closeSidebar = () => {
   cursor: pointer;
   font-weight: bold;
   transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .adjust-btn:hover:not(:disabled) {
@@ -745,6 +748,9 @@ const closeSidebar = () => {
   cursor: pointer;
   font-size: 0.875rem;
   transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .action-btn.details {
